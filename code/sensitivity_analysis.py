@@ -2,7 +2,9 @@
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from netCDF4 import Dataset
 import cartopy.crs as ccrs
+from safepython import PAWN
 import safepython.PAWN_pmf as PAWN_pmf
 from safepython.util import aggregate_boot  # function to aggregate the bootstrap results
 
@@ -20,6 +22,68 @@ X_risk = np.array(np.meshgrid(ssp_opts, warming_opts, calibration_opts, vuln1_op
 
 # Need to make a numeric version of X for PAWN
 X_risk_numeric = np.array(np.meshgrid([1,2,5], [2,4], [1,2,3], vuln1_opts, vuln2_opts)).T.reshape(-1,5)
+
+###################################################################
+# SENSITIVITY OF RISK
+###################################################################
+
+# Calculate mean and upper and lower credible intervals from GAM samples
+nloc = 110*83
+nloc_land = 1711
+Y_mean = np.empty((X_risk.shape[0],nloc_land))
+
+for i in range(X_risk.shape[0]):
+    # do i want to replace this with using the get_EAI function?
+    data = Dataset('./data/'+X_risk[i,2]+
+                   '/GAMsamples_expected_annual_impact_data_'+X_risk[i,2]+
+                   '_WL'+X_risk[i,1]+
+                   '_SSP'+X_risk[i,0]+
+                   '_vp1='+X_risk[i,3]+
+                   '_vp2='+X_risk[i,4]+'.nc')
+    allEAI = np.array(data.variables['sim_annual_impact'])
+    # allEAI[np.where(allEAI > 9e30)] = 0
+    # allEAI = 10**allEAI - 1 # 110 x 83 x 1000
+    # just want the land locations
+    allEAI_land = allEAI[allEAI < 9e30].reshape((nloc_land, 1000)) # 1711 x 1000
+    # get average EAI in each location
+    meanEAI_land = np.mean(allEAI_land, axis=1)
+    # meanEAI = np.mean(allEAI, axis=2) # averaged across 1000 gam samples
+    # meanEAI = meanEAI.reshape(110*83)
+    Y_mean[i,:] = meanEAI_land
+
+################################################################
+# Apply PAWN method to each grid cell
+# # Number of inputs:
+# M = X_risk_numeric.shape[1]
+# # PAWN set-up
+# Nboot = 100
+# n = 10
+
+# KS_vals = np.empty((M, nloc_land))
+# KS_lbs = np.empty((M, nloc_land))
+# KS_ubs = np.empty((M, nloc_land))
+
+# for loc in range(nloc_land):
+#     print(loc)
+#     Y_loc = Y_mean[:,loc]
+#     # Otherwise, run PAWN
+#     KS_median, KS_mean, KS_max = \
+#         PAWN.pawn_indices(X_risk_numeric, Y_loc, n = n, Nboot = Nboot)
+#     mean_KS_mean, mean_KS_lb, mean_KS_ub = aggregate_boot(KS_mean)
+#     KS_vals[:,loc] = mean_KS_mean
+#     KS_lbs[:,loc] = mean_KS_lb
+#     KS_ubs[:,loc] = mean_KS_ub
+
+# # Save results
+# np.save('./data/pawn_results/KS_vals_lhc200.npy', KS_vals)
+# np.save('./data/pawn_results/KS_lbs_lhc200.npy', KS_lbs)
+# np.save('./data/pawn_results/KS_ubs_lhc200.npy', KS_ubs)
+
+###################################################################
+# SENSITIVITY OF OUTPUT DECISION
+###################################################################
+
+# Expand X to include decision-related parameters
 
 # Load in Latin hypercube samples
 lhc_200 = np.loadtxt('./data/lat_hyp_samples_200.csv', delimiter=',')
@@ -65,8 +129,8 @@ for i in range(X.shape[0]):
     Y[i,:] = data['optimal_decision']
 
 ################################################################
-# Apply PAWN PMF method to each grid cell
-# Number of inputs:
+# # Apply PAWN PMF method to each grid cell
+# # Number of inputs:
 # M = X.shape[1]
 # # PAWN set-up
 # Nboot = 100
@@ -81,7 +145,7 @@ for i in range(X.shape[0]):
 #     Y_loc = Y[:,loc]
 #     # Check number of decisions in location loc
 #     if len(np.unique(Y_loc)) == 1:
-#         print('Only one location in location ' + str(loc))
+#         print('Only one decision in location ' + str(loc))
 #         # Fill in a row of NaNs
 #         max_dist_vals[:,loc] = np.repeat(np.nan, M)
 #         max_dist_lbs[:,loc] = np.repeat(np.nan, M)
