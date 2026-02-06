@@ -94,6 +94,9 @@ def_eai = get_EAI(input_data_path="../data/", data_source="UKCP_BC", warming_lev
 # Filter to land locations
 def_eai = def_eai[land_ind]
 
+# Get risk values at the default risk parameters for the 3 locations
+np.mean(10**def_eai[chosen_ind]-1, axis=1)
+
 # Define a sequence of numbers for x axis for loss functions
 x = np.linspace(0,6,200)
 # Number of decisions
@@ -115,7 +118,8 @@ ax_a.scatter(lon_land[chosen_ind],
              lat_land[chosen_ind],
              facecolors='none',
              edgecolors='black',
-             s=30,
+             linewidth=2,
+             s=32,
              transform=ccrs.PlateCarree())
 ax_a.set_title("(a)")
 
@@ -211,6 +215,8 @@ meanall[land_ind][chosen_ind]
 # meanall[land_ind].max()
 # np.argmax(meanall[land_ind]) # 266
 
+# Max standard deviation of risk
+
 ###########################################################################
 # FIGURE 2C
 # Varying risk inputs ONLY
@@ -297,7 +303,8 @@ highlight0 = axs[0,0].scatter(lon_land[chosen_ind],
                            lat_land[chosen_ind],
                            facecolors = 'none',
                            edgecolors = 'black',
-                           s=30)
+                           linewidth=2,
+                           s=32)
 # Create an inset axis for the colorbar (horizontal, top left)
 # cax = inset_axes(axs[0,0], width="45%", height="5%", loc='upper left', borderpad=1.5)
 # cbar = plt.colorbar(cp, ax=axs[0,0], cax=cax, orientation='horizontal')
@@ -323,7 +330,8 @@ highlight1 = axs[0,1].scatter(lon_land[chosen_ind],
                            lat_land[chosen_ind],
                            facecolors = 'none',
                            edgecolors = 'black',
-                           s=30)
+                           linewidth=2,
+                           s=32)
 # Create an inset axis for the colorbar
 cax = inset_axes(axs[0,1], width="5%", height="50%", loc='upper right', borderpad=4)
 cbar = plt.colorbar(cp, ax=axs[0,1], cax=cax, orientation='vertical')
@@ -342,7 +350,8 @@ highlight2 = axs[1,0].scatter(lon_land[chosen_ind],
                            lat_land[chosen_ind],
                            facecolors = 'none',
                            edgecolors = 'black',
-                           s=30)
+                           linewidth=2,
+                           s=32)
 legend_elements = [
     Line2D([0], [0], marker='o', color='w', label=legend_labs[i], 
            markersize=10, markerfacecolor=dis_seq_cols[i])
@@ -364,7 +373,8 @@ highlight3 = axs[1,1].scatter(lon_land[chosen_ind],
                            lat_land[chosen_ind],
                            facecolors = 'none',
                            edgecolors = 'black',
-                           s=30)
+                           linewidth=2,
+                           s=32)
 legend_elements = [
     Line2D([0], [0], marker='o', color='w', label=legend_labs[i], 
            markersize=10, markerfacecolor=dis_seq_cols[i])
