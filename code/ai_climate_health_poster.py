@@ -279,7 +279,7 @@ lat = data['lat']
 
 # Map of decision sensitivity values for selected inputs
 selected_indices = [0, 1, 5, 6]  # Selected i values
-param_names = ['Choice of exposure model', 'Warming level', 'Cost per day of work', 'Cost of decision option 1']
+param_names = ['Choice of exposure model', 'Warming level', 'Cost per day of work', 'Cost of decision option 2']
 fig, axes = plt.subplots(2, 2, figsize=(8, 6.95), subplot_kw={'projection': ccrs.PlateCarree()})
 
 for ax, i in zip(axes.flat, selected_indices):
@@ -294,5 +294,5 @@ sm.set_array([])
 cbar = fig.colorbar(sm, ax=axes, location='right', shrink=0.6)
 cbar.set_label('Decision Sensitivity')
 
-plt.savefig('../figures/poster-sensitivity2.png')
+plt.savefig('../figures/poster-sensitivity2.1.png')
 plt.show()
